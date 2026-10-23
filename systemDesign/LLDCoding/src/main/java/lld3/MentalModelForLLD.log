@@ -1,0 +1,15 @@
+
+The 3-question test
+For every method, ask:
+1. What data does this method operate on?
+2. What rules does this method enforce?
+3. Which class owns that data/rules?
+
+--------------
+
+The important mental model
+Don't ask:
+"Which class does this information relate to?"
+
+Ask:
+"Who owns and controls this state?"

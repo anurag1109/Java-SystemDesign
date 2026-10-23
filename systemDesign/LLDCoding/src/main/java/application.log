@@ -1,0 +1,24 @@
+2026-10-11 21:36:43 [INFO] Application started
+2026-10-11 21:36:43 [WARN] Disk space is running low
+2026-10-11 21:36:43 [ERROR] Payment failed
+2026-10-11 21:36:43 [ERROR] Critical application failure
+2026-10-11 21:38:52 [INFO] Application started [Thread=main]
+2026-10-11 21:38:52 [WARN] Disk space is running low [Thread=main]
+2026-10-11 21:38:52 [ERROR] Payment failed [Thread=main]
+2026-10-11 21:38:52 [ERROR] Critical application failure [Thread=main]
+2026-10-11 21:49:09 [INFO] Application started
+2026-10-11 21:49:09 [WARN] Disk space is running low
+2026-10-11 21:49:09 [ERROR] Payment failed
+2026-10-11 21:49:09 [ERROR] Critical application failure
+2026-10-11 22:53:08 [INFO] Application started
+2026-10-11 22:53:08 [WARN] Disk space is running low
+2026-10-11 22:53:08 [ERROR] Payment failed
+2026-10-11 22:53:08 [ERROR] Critical application failure
+2026-10-11 23:10:27 [INFO] Application started
+2026-10-11 23:10:27 [WARN] Disk space is running low
+2026-10-11 23:10:27 [ERROR] Payment failed
+2026-10-11 23:10:27 [ERROR] Critical application failure
+2026-10-11 23:10:42 [INFO] Application started [Thread=main]
+2026-10-11 23:10:42 [WARN] Disk space is running low [Thread=main]
+2026-10-11 23:10:42 [ERROR] Payment failed [Thread=main]
+2026-10-11 23:10:42 [ERROR] Critical application failure [Thread=main]
