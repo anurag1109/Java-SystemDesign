@@ -46,7 +46,7 @@ public class TicTacToe {
     // the 3x3 game board.
     static class Board {
 
-        private static final int SIZE = 3;
+        private final int SIZE = 3;
 
         private final Symbol[][] board; // symbol type not player type
 
@@ -55,7 +55,6 @@ public class TicTacToe {
         }
 
         // Places a symbol at the given position.
-        //
         // Returns true if the move was valid.
         // Returns false if:
         // 1. Position is outside the board
@@ -262,6 +261,8 @@ public class TicTacToe {
         // Switches between player 1 and player 2.
         private void switchTurn() {
             currentPlayerIndex = 1 - currentPlayerIndex;
+            // currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+            // more generalised, will work for all board size
         }
     }
 
