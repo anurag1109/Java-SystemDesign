@@ -207,7 +207,6 @@ abstract class AbstractVendingMachineState implements VendingMachineState {
         System.out.println("Cancel action is invalid");
         throw new IllegalStateException();
     }
-
 }
 
 class IdleState extends AbstractVendingMachineState {
@@ -408,6 +407,9 @@ class DispenseState extends AbstractVendingMachineState {
 
 // }
 
+// this is like game class in snakeLadder, manage/coordinate the hole vending
+// machine use only know abput this class not the internal claas, he only call
+// this, it internallys manage all the things based on implementation
 class VendingMachine {
     private VendingMachineState currentState;
     private Inventory inventory;
@@ -432,7 +434,6 @@ class VendingMachine {
         this.dispenseState = new DispenseState(this);
 
         this.currentState = this.idleState;
-
     }
 
     public void setState(VendingMachineState state) {
@@ -449,6 +450,11 @@ class VendingMachine {
         return inventory;
     }
 
+    // Public API for vending-machine actions. Delegate to the current state so
+    // each state can allow or reject the action based on the current workflow step.
+    // this methods are needed here as we dont have access of currentState in main
+    // class and we always have to call next state using currentState only to check
+    // if next state is a valid state from current state
     public void select(String id, int qty) {
         System.out.println("Vending machine received selection request for slot " + id);
         currentState.select(id, qty);

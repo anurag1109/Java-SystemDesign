@@ -73,7 +73,8 @@ class Vehicle {
 
 // ----------------------------------------------------------------------------------------------
 class ParkingSlot {
-    // TODO::: Should there be a field to store Vehicle in ParkingSlot?
+    // TODO:: Should there be a field to store Vehicle in ParkingSlot?
+
     private final String slotId;
     private final SlotType slotType;
     private boolean isOccupied = false;
@@ -202,12 +203,6 @@ class BestParkingSlot implements FindParkingSlotStrategy {
             default:
                 return false;
         }
-    }
-}
-
-class BestParkingSlot implements FindParkingSlotStrategy {
-    public ParkingSlot findSlot(VehicleType vehicleType, List<Floor> floors) {
-        return null;
     }
 }
 
@@ -344,6 +339,18 @@ class Ticket {
     }
 }
 
+// Parking manager contains all the methods related to parking, but coordination
+// will be done by gates. for example-park and generate ticked is a one entity,
+// unpark and fee calculation is one entity, there are seperate methods in
+// manager but are called in a single method in gates based on condition so user
+// does not need to handle this, user just call entry and exit, the get will
+// handle the coordination automatically.
+
+// if gates will not be there than all the coordination will be managed in
+// manager class only(like park vehicle itself will call the generate ticket
+// method and unapark vehicle will call the fee calculation method)
+
+// => gates are just coordinating the things make the work of manager simpler
 // ----------------------------------------------------------------------------------------------
 class ParkingManager {
     private final List<Floor> floors;
@@ -375,17 +382,6 @@ class ParkingManager {
         System.out.println("Slot assigned = " + slot.getSlotId());
         slot.parkVehicle(vehicle);
         return slot;
-
-        // if (slot == null) {
-        // System.out.println("No slot assigned for vehicle " +
-        // vehicle.getVehicleNumber());
-        // return null;
-        // }
-
-        // System.out.println("Slot assigned = " + slot.getSlotId());
-        // slot.parkVehicle(vehicle);
-        // Ticket ticket = generateTicket(vehicle, slot);
-        // return ticket;
     }
 
     Ticket generateTicket(Vehicle vehicle, ParkingSlot slot, String gateId) {
@@ -407,18 +403,8 @@ class ParkingManager {
             System.out.println("Invalid ticket");
             return null;
         }
-
         return slot;
-        // System.out.println("Vehicle successfully unparked");
-        // calculateFee(ticket);
-        // slot.unParkVehicle();
-        // return;
-
     }
-
-    // synchronized void unpark(ParkingSlot slot) {
-    //     slot.unParkVehicle();
-    // }
 
     float calculateFee(Ticket ticket) {
         System.out.println("Calculating fee for ticket: " + ticket.getParkingSlot().getSlotId());
@@ -437,7 +423,8 @@ class ParkingManager {
 }
 
 // ---------------------------------------------------------------------------------------------------
-
+// Entry gate will have excess to all the methods, all the methods are defined
+// in manager => we need manager here in gates
 class EntryGate {
     private final String entryGateId;
     private final ParkingManager parkingManager;
