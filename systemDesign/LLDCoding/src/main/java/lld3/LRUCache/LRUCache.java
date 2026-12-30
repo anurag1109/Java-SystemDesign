@@ -1,19 +1,50 @@
 
 import java.util.*;
 
-class CacheLL {
+// The core requirement is to build a cache that:
 
-    // storage
-    // eviction strategy
+// Stores a value under a key.
+// Returns the value when that key is requested.
+// Has a fixed capacity.
+// When full and asked to store a new key, removes the least recently used (LRU) entry first.
+// Treats both a successful get and a put as use, making that key the most recently used.
+
+// In LRUCache.java, those responsibilities are split into classes to demonstrate separation of concerns and the Strategy pattern:
+
+// Cache coordinates reads, writes, and eviction.
+// CacheStorage / InMemoryCacheStorage store and retrieve key/value pairs.
+// CacheEvictionStrategy / LRUEvictionStrategy track usage order and choose which key to evict.
+// Node is an internal building block for the LRU doubly linked list.
+// main just demonstrates using the cache.
+
+//--------------------------------------------------------------------------------------------------------------------------------
+/**
+ * Coordinates cache storage with a replaceable eviction policy.
+ *
+ * The storage owns key/value data, while the eviction strategy tracks which
+ * key should be removed when the storage reaches capacity. Keeping these
+ * responsibilities separate allows the policy to be changed independently
+ * of the storage implementation.
+ */
+
+// this is a kind of manager managing cache, user will have knowledge to it
+// only, he will call only this, this will manage all the flow internally
+class Cache {
+
+    // Stores cached values; the strategy separately tracks access recency.
     private CacheStorage storage;
     private CacheEvictionStrategy evictionStrategy;
 
-    public Cache(CacheStorage cacheStorage, CacheEvictionStrategy cacheEvictionStrategy){
+    public Cache(CacheStorage cacheStorage, CacheEvictionStrategy cacheEvictionStrategy) {
         this.storage = cacheStorage;
         this.evictionStrategy = cacheEvictionStrategy;
 
     }
 
+    /**
+     * Returns the value for a key, or null when the key is not cached.
+     * A successful read counts as an access and makes the key most recently used.
+     */
     public String get(String key) {
         String value = this.storage.get(key);
 
@@ -24,6 +55,11 @@ class CacheLL {
         return value;
     }
 
+    /**
+     * Inserts or replaces a value. If adding a new key would exceed capacity,
+     * evicts the least recently used key first. Replacing an existing key does
+     * not require eviction, but still makes that key the most recently used.
+     */
     public void put(String key, String value) {
 
         if (this.storage.isFull() && this.storage.get(key) == null) {
@@ -35,8 +71,21 @@ class CacheLL {
 
     }
 
+    // Prints entries from least recently used to most recently used.
+    public void printCache() {
+        System.out.println("Cache contents (LRU -> MRU):");
+        for (String key : this.evictionStrategy.getKeysLeastToMostRecentlyUsed()) {
+            System.out.println(key + " = " + this.storage.get(key));
+        }
+    }
+
 }
 
+/**
+ * Abstraction for key/value storage used by the cache.
+ * The cache relies on this contract without depending on a particular
+ * storage mechanism.
+ */
 interface CacheStorage {
     String get(String key);
 
@@ -47,12 +96,20 @@ interface CacheStorage {
     boolean isFull();
 }
 
+/**
+ * Policy contract for tracking key usage and selecting a key for eviction.
+ */
 interface CacheEvictionStrategy {
     String evictKey();
 
     void keyAccessed(String key);
+
+    List<String> getKeysLeastToMostRecentlyUsed();
 }
 
+/**
+ * Simple in-memory implementation of CacheStorage backed by a HashMap.
+ */
 class InMemoryCacheStorage implements CacheStorage {
 
     private Map<String, String> map;
@@ -86,6 +143,14 @@ class InMemoryCacheStorage implements CacheStorage {
     }
 }
 
+/**
+ * Least Recently Used (LRU) policy.
+ *
+ * A hash map locates each key's list node, and a doubly linked list records
+ * access order: the least recently used entry is next to head, and the most
+ * recently used entry is next to tail. This allows access updates and
+ * eviction in O(1) average time.
+ */
 class LRUEvictionStrategy implements CacheEvictionStrategy {
 
     // Maps each key to its node for O(1) average lookup.
@@ -110,7 +175,7 @@ class LRUEvictionStrategy implements CacheEvictionStrategy {
     public LRUEvictionStrategy() {
         nodeMap = new HashMap<>();
 
-        // Dummy nodes simplify insertion and removal.
+        // Sentinel nodes avoid special cases when the list is empty or has one entry.
         head = new Node(null);
         tail = new Node(null);
 
@@ -120,7 +185,7 @@ class LRUEvictionStrategy implements CacheEvictionStrategy {
 
     @Override
     public String evictKey() {
-        // The first real node is the least recently used.
+        // Remove the node closest to head, which represents the oldest access.
         if (head.next == tail) {
             throw new IllegalStateException("No key to evict");
         }
@@ -137,15 +202,33 @@ class LRUEvictionStrategy implements CacheEvictionStrategy {
         Node node = nodeMap.get(key);
 
         if (node != null) {
-            // Move an existing key to the most-recently-used end.
+            // Unlink an existing entry so it can be moved to the MRU end.
             removeNode(node);
         } else {
-            // Create a node for a newly inserted key.
+            // Track a newly inserted cache key.
             node = new Node(key);
             nodeMap.put(key, node);
         }
 
         addBeforeTail(node);
+    }
+
+    // Q - but why dont you loop cachestorage direcly?
+    // Because the storage knows what’s cached, but the LRU strategy knows
+    // the order of use. A HashMap doesn’t preserve LRU order, so looping over it
+    // could print entries in an arbitrary order. The current approach gets keys in
+    // LRU-to-MRU order from the strategy, then looks up each value in storage.
+    @Override
+    public List<String> getKeysLeastToMostRecentlyUsed() {
+        List<String> keys = new ArrayList<>();
+        Node current = head.next;
+
+        while (current != tail) {
+            keys.add(current.key);
+            current = current.next;
+        }
+
+        return keys;
     }
 
     // Remove a node from its current position in O(1).
@@ -161,9 +244,12 @@ class LRUEvictionStrategy implements CacheEvictionStrategy {
 
         tail.prev.next = node;
         tail.prev = node;
-    }    
+    }
 }
 
+/**
+ * Runnable example demonstrating construction and use of the LRU cache.
+ */
 public class LRUCache {
     public static void main(String args[]) {
 
@@ -173,6 +259,12 @@ public class LRUCache {
 
         Cache cache = new Cache(inMemoryStorage, lruEvictionStrategy);
         cache.put("1", "Apple");
+        cache.put("2", "Banana");
+        cache.put("3", "Orange");
+        cache.get("1");
+        cache.put("4", "Grapes");
+
+        cache.printCache();
 
     }
 }

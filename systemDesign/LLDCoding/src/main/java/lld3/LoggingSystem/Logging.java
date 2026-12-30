@@ -292,8 +292,8 @@ public class Logging {
 // The appender should receive the log event and decide how to write it
 // Or the formatter should be part of the appender, not the logger
 
-Weaknesses in Logging.java
-Inconsistent abstraction
-Logger is doing too much orchestration
-Appender contract is not aligned with actual use
-It mixes formatting and output responsibility awkwardly
+// Weaknesses in Logging.java
+// Inconsistent abstraction
+// Logger is doing too much orchestration
+// Appender contract is not aligned with actual use
+// It mixes formatting and output responsibility awkwardly
