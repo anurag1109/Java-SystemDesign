@@ -22,3 +22,15 @@
 2026-10-11 23:10:42 [WARN] Disk space is running low [Thread=main]
 2026-10-11 23:10:42 [ERROR] Payment failed [Thread=main]
 2026-10-11 23:10:42 [ERROR] Critical application failure [Thread=main]
+2026-12-31 11:16:02 [INFO] Application started
+2026-12-31 11:16:02 [WARN] Disk space is running low
+2026-12-31 11:16:02 [ERROR] Payment failed
+2026-12-31 11:16:02 [ERROR] Critical application failure
+2026-12-31 11:16:34 [WARN] Disk space is running low
+2026-12-31 11:16:34 [ERROR] Payment failed
+2026-12-31 11:16:34 [ERROR] Critical application failure
+2026-12-31 11:17:00 [DEBUG] This message will be ignored
+2026-12-31 11:17:00 [INFO] Application started
+2026-12-31 11:17:00 [WARN] Disk space is running low
+2026-12-31 11:17:00 [ERROR] Payment failed
+2026-12-31 11:17:00 [ERROR] Critical application failure
