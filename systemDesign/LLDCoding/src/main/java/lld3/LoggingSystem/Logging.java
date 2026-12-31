@@ -113,7 +113,6 @@ class JSONLogFormatter implements LogFormatter {
     }
 }
 
-
 enum LogFormatType {
     SIMPLE,
     COMPLEX,
@@ -148,7 +147,6 @@ interface LogAppender {
 // ConsoleAppender
 // =========================================================
 class ConsoleAppender implements LogAppender {
-
 
     @Override
     public synchronized void append(String formatedLogMessage) {
@@ -211,7 +209,7 @@ class Logger {
         // String formattedMessage = formatter.format(logMessage);
 
         for (LogAppender appender : appenders) {
-            appender.append(LogFormatterFactory.getFormatter(formatType),logMessage);
+            appender.append(LogFormatterFactory.getFormatter(formatType).formats(logMessage));
         }
     }
 
@@ -259,7 +257,6 @@ public class Logging {
                 LogLevel.INFO,
                 List.of(consoleAppender, fileAppender));
 
-
         logger.log(LogLevel.INFO, "This message will be ignored", LogFormatType.SIMPLE);
         logger.log(LogLevel.INFO, "Application started", LogFormatType.COMPLEX);
         logger.log(LogLevel.WARN, "Disk space is running low", LogFormatType.JSON);
@@ -275,7 +272,6 @@ public class Logging {
     }
 }
 
-
 // logging.java tries to be more extensible by adding:
 
 // LogFormatType
@@ -286,7 +282,8 @@ public class Logging {
 // LogAppender is defined as:
 // void append(LogFormatter formatedLogMessage);
 // But the logger is passing a formatted String, not a LogMessage
-// So the appender is not actually receiving the log event; it is receiving a formatter object / string after formatting
+// So the appender is not actually receiving the log event; it is receiving a
+// formatter object / string after formatting
 // This breaks the abstraction:
 
 // The appender should receive the log event and decide how to write it

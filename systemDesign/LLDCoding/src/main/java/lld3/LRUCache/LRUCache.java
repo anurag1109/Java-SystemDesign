@@ -38,7 +38,6 @@ class Cache {
     public Cache(CacheStorage cacheStorage, CacheEvictionStrategy cacheEvictionStrategy) {
         this.storage = cacheStorage;
         this.evictionStrategy = cacheEvictionStrategy;
-
     }
 
     /**
@@ -109,6 +108,7 @@ interface CacheEvictionStrategy {
 
 /**
  * Simple in-memory implementation of CacheStorage backed by a HashMap.
+ * This has nothing to do with ordering, it just stong the key and it value
  */
 class InMemoryCacheStorage implements CacheStorage {
 
@@ -268,3 +268,11 @@ public class LRUCache {
 
     }
 }
+
+// They’re HashMaps for different jobs:
+
+// In InMemoryCacheStorage, the map stores the actual data : key → value
+// (for example, "1" → "Apple").
+// // In LRUEvictionStrategy, nodeMap stores key → linked-list node. It lets the
+// strategy find a key’s position quickly so it can move it to the
+// most-recently-used end or evict the least-recently-used one.

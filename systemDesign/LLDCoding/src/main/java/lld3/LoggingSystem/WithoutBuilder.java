@@ -5,18 +5,66 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+// Functional requirements
+
+// Log levels
+// Typically DEBUG, INFO, WARN, and ERROR.
+// Each level has an increasing severity.
+
+// Create log messages
+// Include:
+// Timestamp
+// Level
+// Message
+// Optional thread, source class, or application name.
+
+// Minimum log level
+// If the minimum level is WARN, ignore DEBUG and INFO.
+// Messages at WARN or ERROR should be processed.
+
+// Multiple destinations
+// Console
+// File
+// Possibly database or remote service.
+
+// Formatting
+// Support different formats, such as:
+// [2026-12-31 10:00:00] [INFO] Application started
+// JSON
+// Custom formats.
+
+// Runtime configuration
+// Change the minimum level during application execution.
+// Choose appender and format at startup or runtime.
+
+// Thread safety
+// Multiple threads must log safely.
+// Shared console/file output must not corrupt messages.
+
 // =========================================================
 // LogLevel
 // =========================================================
 enum LogLevel {
 
-    DEBUG(1),
-    INFO(2),
+    DEBUG(1), // it is like DEBUG = new LogLevel(1);
+    INFO(2), // it is like INFO = new LogLevel(2);
     WARN(3),
     ERROR(4);
 
+    // we can also have more than one argument -
+
+    // WARN(3,'new argument')
+    // private final int severity;
+    // private final String arg;
+
+    // LogLevel(int severity, String newArg) {
+    // this.severity = severity;
+    // this.arg = newArg;
+    // }
+
     private final int severity;
 
+    // enum constructor are private by default
     LogLevel(int severity) {
         this.severity = severity;
     }
@@ -24,6 +72,12 @@ enum LogLevel {
     public int getSeverity() {
         return severity;
     }
+
+    // The enum can still be printed as DEBUG, INFO, WARN, or ERROR; the number is
+    // used only for severity comparisons.
+    // LogLevel level = LogLevel.WARN;
+    // System.out.println(level); // WARN
+    // System.out.println(level.getSeverity()); // 3
 }
 
 // =========================================================
@@ -80,6 +134,39 @@ class SimpleLogFormatter implements LogFormatter {
 }
 
 // =========================================================
+// JSONLogFormatter
+// =========================================================
+class JSONLogFormatter implements LogFormatter {
+
+    @Override
+    public String format(LogMessage logMessage) {
+        return String.format(
+                "{\"timestamp\": \"%s\", \"level\": \"%s\", \"message\": \"%s\"}",
+                logMessage.getTimestamp(),
+                logMessage.getLevel(),
+                logMessage.getMessage());
+    }
+}
+
+// =========================================================
+// ComplexLogFormatter
+// =========================================================
+class ComplexLogFormatter implements LogFormatter {
+
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    @Override
+    public String format(LogMessage logMessage) {
+        return String.format(
+                "%s [%s] %s [Thread=%s]",
+                logMessage.getTimestamp().format(FORMATTER),
+                logMessage.getLevel(),
+                logMessage.getMessage(),
+                Thread.currentThread().getName());
+    }
+}
+
+// =========================================================
 // LogAppender
 // =========================================================
 interface LogAppender {
@@ -99,7 +186,7 @@ class ConsoleAppender implements LogAppender {
     }
 
     @Override
-    public synchronized void append(ConsoleFormate logMessage) {
+    public synchronized void append(LogMessage logMessage) {
         System.out.println(formatter.format(logMessage));
     }
 }
@@ -137,9 +224,13 @@ class FileAppender implements LogAppender {
 // =========================================================
 // Logger
 // =========================================================
+
+// The manager class, using will call this for logging
+// Logger filters and dispatches messages.
 class Logger {
 
     // private volatile LogLevel minimumLevel;
+    private volatile LogLevel minimumLevel;
     private final List<LogAppender> appenders;
 
     public Logger(LogLevel minimumLevel, List<LogAppender> appenders) {
@@ -147,10 +238,15 @@ class Logger {
         this.appenders = List.copyOf(appenders);
     }
 
+    // to set minimum level at runtime by the client
     public void setMinimumLevel(LogLevel minimumLevel) {
         this.minimumLevel = minimumLevel;
     }
 
+    // user will call this method, it clearly define the level of msg, ge can call
+    // the log directly also like Logger.log() but in that case he have to pass the
+    // level of msg also that's why these methods are made explicitly for each level
+    // so that he call the resective level method instead for passing level
     public void debug(String message) {
         log(LogLevel.DEBUG, message);
     }
@@ -183,7 +279,7 @@ class Logger {
 // =========================================================
 // Main
 // =========================================================
-public class Main {
+public class WithoutBuilder {
 
     public static void main(String[] args) throws IOException {
         LogFormatter formatter = new SimpleLogFormatter();
@@ -193,10 +289,14 @@ public class Main {
         FileAppender fileAppender = new FileAppender("application.log", formatter);
 
         Logger logger = new Logger(
-                LogLevel.INFO,
+                LogLevel.DEBUG,
                 List.of(consoleAppender, fileAppender));
 
         logger.debug("This message will be ignored");
+        // instead we cal also call this (but that method are made private because
+        // respective level method exist in Logger class)
+        // logger.log(LogLevel.DEBUG, "This message will be ignored");
+
         logger.info("Application started");
         logger.warn("Disk space is running low");
         logger.error("Payment failed");

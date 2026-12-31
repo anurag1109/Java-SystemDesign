@@ -12,13 +12,25 @@ import java.util.List;
 // =========================================================
 enum LogLevel {
 
-    DEBUG(1),
-    INFO(2),
+    DEBUG(1), // it is like DEBUG = new LogLevel(1);
+    INFO(2), // it is like INFO = new LogLevel(2);
     WARN(3),
     ERROR(4);
 
+    // we can also have more than one argument -
+
+    // WARN(3,'new argument')
+    // private final int severity;
+    // private final String arg;
+
+    // LogLevel(int severity, String newArg) {
+    // this.severity = severity;
+    // this.arg = newArg;
+    // }
+
     private final int severity;
 
+    // enum constructor are private by default
     LogLevel(int severity) {
         this.severity = severity;
     }
@@ -26,6 +38,11 @@ enum LogLevel {
     public int getSeverity() {
         return severity;
     }
+
+    // The enum can still be printed as DEBUG, INFO, WARN, or ERROR; the number is
+    // used only for severity comparisons.
+    // LogLevel level = LogLevel.WARN;
+    // System.out.println(level.getSeverity()); // 3
 }
 
 // =========================================================
@@ -119,6 +136,7 @@ enum FormaterType {
     COMPLEX,
     JSON
 }
+
 // Formatter factory to handle FORMATTER TYPE
 class FormatterFactory {
 
@@ -149,6 +167,9 @@ interface LogAppender {
 // =========================================================
 class ConsoleAppender implements LogAppender {
 
+    // each appender does not have its own formatter but have a refrence, changing
+    // the builder’s formatter later does not change formatter references already
+    // captured by existing appenders
     private final LogFormatter formatter;
 
     public ConsoleAppender(LogFormatter formatter) {
@@ -166,6 +187,7 @@ class ConsoleAppender implements LogAppender {
 // =========================================================
 class FileAppender implements LogAppender {
 
+    // each appender have its own formatter
     private final LogFormatter formatter;
     private final BufferedWriter writer;
 
@@ -204,6 +226,7 @@ class Logger {
         this.appenders = List.copyOf(appenders);
     }
 
+    // its threshold can be change at runtime
     public void setMinimumLevel(LogLevel minimumLevel) {
         this.minimumLevel = minimumLevel;
     }
@@ -251,28 +274,6 @@ class Logger {
             return this;
         }
 
-        // public LoggerBuilder setSimpleFormatter() {
-        // // if (!appenders.isEmpty()) {
-        // // throw new IllegalStateException("Formatter must be set before adding
-        // // appenders");
-        // // }
-        // this.formatter = new SimpleLogFormatter();
-        // return this;
-        // }
-
-        // public LoggerBuilder setComplexFormatter() {
-        // // if (!appenders.isEmpty()) {
-        // // throw new IllegalStateException("Formatter must be set before adding
-        // // appenders");
-        // // }
-        // this.formatter = new ComplexLogFormatter();
-        // return this;
-        // }
-
-        // public LoggerBuilder setJSONFormatter() {
-        // this.formatter = new JSONLogFormatter();
-        // return this;
-        // }
         public LoggerBuilder setFormatter(FormaterType type) {
             this.formatter = FormatterFactory.GetFormater(type);
             return this;
@@ -314,15 +315,6 @@ class Logger {
 public class BuilderLogging {
 
     public static void main(String[] args) throws IOException {
-        // LogFormatter formatter = new SimpleLogFormatter();
-
-        // ConsoleAppender consoleAppender = new ConsoleAppender(formatter);
-
-        // FileAppender fileAppender = new FileAppender("application.log", formatter);
-
-        // Logger logger = new Logger(
-        // LogLevel.INFO,
-        // List.of(consoleAppender, fileAppender));
 
         Logger logger = Logger.createLogger()
                 .setMinimumLevel(LogLevel.INFO)
