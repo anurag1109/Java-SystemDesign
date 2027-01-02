@@ -44,9 +44,7 @@ class Movie {
     private int durationInMinutes;
     private String genre;
 
-    public Movie(String movieId, String name,
-            String language, int durationInMinutes,
-            String genre) {
+    public Movie(String movieId, String name, String language, int durationInMinutes, String genre) {
 
         this.movieId = movieId;
         this.name = name;
@@ -185,8 +183,7 @@ class Seat {
     private String seatNumber;
     private SeatType seatType;
 
-    public Seat(String seatId, String seatNumber,
-            SeatType seatType) {
+    public Seat(String seatId, String seatNumber, SeatType seatType) {
 
         this.seatId = seatId;
         this.seatNumber = seatNumber;
@@ -244,8 +241,7 @@ class Show {
 
     private Map<String, ShowSeat> showSeats;
 
-    public Show(String showId, Movie movie,
-            Screen screen, LocalDateTime startTime) {
+    public Show(String showId, Movie movie, Screen screen, LocalDateTime startTime) {
 
         this.showId = showId;
         this.movie = movie;
@@ -372,9 +368,7 @@ class Booking {
     private BookingStatus status;
     private Payment payment;
 
-    public Booking(String bookingId, User user,
-            Show show, List<ShowSeat> bookedSeats,
-            double totalAmount) {
+    public Booking(String bookingId, User user, Show show, List<ShowSeat> bookedSeats, double totalAmount) {
 
         this.bookingId = bookingId;
         this.user = user;
